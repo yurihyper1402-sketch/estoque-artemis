@@ -1,0 +1,21 @@
+services:
+  artemis:
+    image: apache/artemis:2.57.0
+    environment:
+      ARTEMIS_USER: admin
+      ARTEMIS_PASSWORD: admin
+    ports:
+      - "8161:8161"
+  app:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - ./:/app
+      - maven-cache:/root/.m2
+    environment:
+      ARTEMIS_URL: tcp://artemis:61616
+    command: mvn -q compile exec:java
+    depends_on:
+      - artemis
+volumes:
+  maven-cache:
